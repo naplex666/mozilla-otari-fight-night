@@ -43,12 +43,19 @@ jobs:
 
       - name: Start Ollama and pull model
         run: |
-          # Ollama must listen on 0.0.0.0, not 127.0.0.1, or the Otari
-          # container cannot reach it via host.docker.internal (see docs/troubleshooting.md).
+          # The installer starts its own systemd Ollama on 127.0.0.1, which the
+          # Otari container cannot reach. Stop it, then serve on 0.0.0.0 so the
+          # container can reach Ollama via host.docker.internal (see docs/troubleshooting.md).
+          sudo systemctl stop ollama || true
+          sleep 2
           OLLAMA_HOST=0.0.0.0 ollama serve > ollama.log 2>&1 &
           sleep 5
           ollama pull qwen2.5:3b
           ollama list
+          ss -tln | grep 11434 || netstat -tln | grep 11434 || true
+
+      - name: Preflight — Ollama reachable from inside Docker
+        run: docker run --rm --add-host=host.docker.internal:host-gateway curlimages/curl -fsS http://host.docker.internal:11434/api/tags
 
       - name: Fight
         run: make fight
