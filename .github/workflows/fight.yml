@@ -1,0 +1,70 @@
+# Fight Night on a GitHub-hosted runner (16 GB RAM) — the local VM only has 6 GB,
+# so a real fight cannot run there. ubuntu-latest has 16 GB, Docker and internet.
+# Runs the stock team vs the team in TEAM on the same seed, uploads the card.
+name: fight
+
+on:
+  workflow_dispatch:
+    inputs:
+      team:
+        description: 'Team file to fight (team.yml = Variant A, team-b.yml = Variant B)'
+        required: false
+        default: 'team.yml'
+      rows:
+        description: 'ROWS'
+        required: false
+        default: '20'
+      seed:
+        description: 'SEED (empty = random)'
+        required: false
+        default: '20261120'
+      preset:
+        description: 'PRESET'
+        required: false
+        default: 'medium'
+
+jobs:
+  fight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TEAM: ${{ inputs.team }}
+      ROWS: ${{ inputs.rows }}
+      SEED: ${{ inputs.seed }}
+      PRESET: ${{ inputs.preset }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Ollama
+        run: curl -fsSL https://ollama.com/install.sh | sh
+
+      - name: Start Ollama and pull model
+        run: |
+          ollama serve > ollama.log 2>&1 &
+          sleep 5
+          ollama pull qwen2.5:3b
+          ollama list
+
+      - name: Fight
+        run: make fight
+
+      - name: Show card
+        run: |
+          echo "=== fight-card.md ==="
+          cat fight-card.md
+
+      - name: Upload fight artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: fight-${{ inputs.team }}-rows${{ inputs.rows }}-seed${{ inputs.seed }}
+          path: |
+            fight-card.md
+            fight-card.json
+            fight-log.jsonl
+            data/messy.csv
+            data/team.clean.csv
+            data/stock.clean.csv
+          if-no-files-found: error

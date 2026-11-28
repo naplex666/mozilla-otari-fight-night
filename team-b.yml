@@ -1,0 +1,24 @@
+# Variant B: double-pass — same lookup prompt, clean twice, then check.
+# Hypothesis: a second clean pass fixes rows the first pass garbled or left
+# half-clean, at the cost of more requests and a risk of breaking clean cells.
+# Same single qwen2.5:3b (1.93 GB). Compared pairwise against Variant A.
+name: lookup-double-pass
+stages:
+  - name: clean
+    type: map
+    model: qwen2.5:3b
+    batch: 5
+    prompt: prompts/clean-lookup.md
+
+  - name: clean-again
+    type: map
+    model: qwen2.5:3b
+    batch: 5
+    prompt: prompts/clean-lookup.md
+
+  - name: check
+    type: verify
+    model: qwen2.5:3b
+    batch: 5
+    prompt: prompts/check-strict.md
+    retry: 0
