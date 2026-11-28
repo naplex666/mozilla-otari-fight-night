@@ -43,7 +43,9 @@ jobs:
 
       - name: Start Ollama and pull model
         run: |
-          ollama serve > ollama.log 2>&1 &
+          # Ollama must listen on 0.0.0.0, not 127.0.0.1, or the Otari
+          # container cannot reach it via host.docker.internal (see docs/troubleshooting.md).
+          OLLAMA_HOST=0.0.0.0 ollama serve > ollama.log 2>&1 &
           sleep 5
           ollama pull qwen2.5:3b
           ollama list
