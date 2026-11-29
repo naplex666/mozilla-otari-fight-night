@@ -22,4 +22,4 @@ Checks:
 - vendor must be exactly one of the 32 names above, Title Case, single spaces.
 - note must be empty or one of: monthly, reimbursable, shared with roommate, receipt attached, paid by card, auto-pay, gift. Strip curly quotes and extra spaces.
 
-If you are unsure about a row, mark it "flag": true and leave it as clean as you can — it will be checked again. Only a row with an empty id is junk: "drop": true. Every row with an id is real and must be returned. Never change an id. Return every row, in order, as a JSON array only, no commentary.
+If you are unsure about a row, mark it "flag": true and leave it as clean as you can — it will be checked again. Only a row with an empty id is junk: "drop": true. A row with an empty id is ALWAYS junk — even a TOTAL row with a big amount — drop it, never keep it. Every row with an id is real and must be returned. Never change an id. Return every row, in order, as a JSON array only, no commentary.
